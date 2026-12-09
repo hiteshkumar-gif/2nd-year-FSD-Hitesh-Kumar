@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Records</title>
+  <style>
+    @layer base, components, utilities;
+
+    @layer base {
+      :root {
+        --bg: #f6f8fb;
+        --surface: #ffffff;
+        --surface-subtle: #f0f4f9;
+        --text: #18202c;
+        --text-muted: #526071;
+        --border: #767676;
+        --border-subtle: #d6dde6;
+        --accent: #0b57d0;
+        --accent-hover: #0842a0;
+        --danger: #b3261e;
+        --danger-bg: #fce8e6;
+        --success: #146c2e;
+        --success-bg: #e6f4ea;
+        --radius: 0.5rem;
+      }
+
+      html {
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        line-height: 1.5;
+        color: var(--text);
+        background: var(--bg);
+      }
+
+      body {
+        margin: 0;
+        padding: 1.5rem 1rem 3rem;
+      }
+
+      body,
+      main,
+      section,
+      form,
+      input,
+      button,
+      table,
+      th,
+      td,
+      dialog {
+        box-sizing: border-box;
+      }
+
+      :is(a, button, input, [tabindex]):focus-visible {
+        outline: 3px solid var(--accent);
+        outline-offset: 2px;
+      }
+    }
+
+    @layer components {
+      main {
+        max-inline-size: 62rem;
+        margin-inline: auto;
+        display: grid;
+        gap: 1.5rem;
+      }
+
+      header h1 {
+        margin: 0 0 0.25rem;
+        font-size: 1.75rem;
+        line-height: 1.2;
+      }
+
+      header p {
+        margin: 0;
+        color: var(--text-muted);
+      }
+
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius);
+        padding: 1.25rem;
+      }
+
+      .card h2 {
+        margin-block: 0 1rem;
+        font-size: 1.25rem;
+      }
+
+      .form-grid {
+        display: grid;
+        gap: 1rem;
+      }
+
+      @media (width >= 640px) {
+        .form-grid {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          align-items: start;
+        }
+      }
+
+      .field {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.25rem;
+      }
+
+      label {
+        font-weight: 600;
+        display: inline-block;
+        padding-block: 0.25rem;
+      }
+
+      .hint {
+        color: var(--text-muted);
+        font-size: 0.875rem;
+      }
+
+      input {
+        font: inherit;
+        font-size: max(1rem, 1em);
+        min-block-size: 48px;
+        padding: 0.625rem 0.75rem;
+        border: 1.5px solid var(--border);
+        border-radius: var(--radius);
+        background: var(--surface);
+        color: var(--text);
+        inline-size: 100%;
+      }
+
+      input:is(:user-invalid, .user-invalid-fallback) {
+        border-color: var(--danger);
+        background-color: var(--danger-bg);
+      }
+
+      input:is(:user-valid, .user-valid-fallback) {
+        border-color: var(--success);
+      }
+
+      .error-msg {
+        display: none;
+        color: var(--danger);
+        font-size: 0.875rem;
+        margin-block-start: 0.25rem;
+      }
+
+      input:is(:user-invalid, .user-invalid-fallback) + .error-msg {
+        display: block;
+      }
+
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        margin-block-start: 1rem;
+        align-items: center;
+      }
+
+      button {
+        font: inherit;
+        font-weight: 600;
+        min-block-size: 48px;
+        padding: 0.625rem 1.125rem;
+        border-radius: var(--radius);
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text);
+        cursor: pointer;
+      }
+
+      button:hover:not(:disabled) {
+        background: var(--surface-subtle);
+      }
+
+      button:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
+
+      button.primary {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: #ffffff;
+      }
+
+      button.primary:hover:not(:disabled) {
+        background: var(--accent-hover);
+      }
+
+      button.danger {
+        color: var(--danger);
+        border-color: var(--danger);
+      }
+
+      button.danger:hover:not(:disabled) {
+        background: var(--danger-bg);
+      }
+
+      button.danger-solid {
+        background: var(--danger);
+        border-color: var(--danger);
+        color: #ffffff;
+      }
+
+      .status-banner {
+        margin-block-start: 1rem;
+        padding: 0.75rem 1rem;
+        border-radius: var(--radius);
+        font-weight: 500;
+        display: none;
+      }
+
+      .status-banner.visible {
+        display: block;
+      }
+
+      .status-banner.success {
+        background: var(--success-bg);
+        color: var(--success);
+        border: 1px solid var(--success);
+      }
+
+      .status-banner.error {
+        background: var(--danger-bg);
+        color: var(--danger);
+        border: 1px solid var(--danger);
+      }
+
+      .toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        justify-content: space-between;
+        align-items: end;
+        margin-block-end: 1rem;
+      }
+
+      .toolbar search {
+        flex: 1 1 16rem;
+      }
+
+      .table-wrapper {
+        overflow: auto;
+        max-inline-size: 100%;
+        max-block-size: min(500px, 70vh);
+        container-type: inline-size;
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius);
+      }
+
+      table {
+        inline-size: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+        text-align: start;
+        --label-1: "Name";
+        --label-2: "Age";
+        --label-3: "Course";
+        --label-4: "ID";
+        --label-5: "Actions";
+      }
+
+      caption {
+        text-align: start;
+        padding: 0.75rem 1rem;
+        font-weight: 600;
+        color: var(--text-muted);
+        background: var(--surface-subtle);
+        border-block-end: 1px solid var(--border-subtle);
+      }
+
+      thead {
+        position: sticky;
+        inset-block-start: 0;
+        z-index: 2;
+        background: var(--surface-subtle);
+      }
+
+      th,
+      td {
+        padding: 0.75rem 1rem;
+        border-block-end: 1px solid var(--border-subtle);
+        vertical-align: middle;
+      }
+
+      tbody th {
+        position: sticky;
+        inset-inline-start: 0;
+        z-index: 1;
+        background: var(--surface);
+        font-weight: 600;
+        text-align: start;
+      }
+
+      tbody tr:hover td,
+      tbody tr:hover th {
+        background: var(--surface-subtle);
+      }
+
+      .row-actions {
+        display: flex;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+      }
+
+      .row-actions button {
+        min-block-size: 40px;
+        padding: 0.375rem 0.75rem;
+        font-size: 0.9rem;
+      }
+
+      .id-cell {
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 0.85rem;
+        color: var(--text-muted);
+      }
+
+      .empty-state {
+        text-align: center;
+        color: var(--text-muted);
+        padding: 2rem 1rem;
+      }
+
+      @container (width < 600px) {
+        table,
+        thead,
+        tbody,
+        tr,
+        th,
+        td {
+          display: block;
+        }
+
+        thead {
+          display: none;
+        }
+
+        tbody tr {
+          margin-block-end: 1rem;
+          border: 1px solid var(--border-subtle);
+          border-radius: var(--radius);
+          overflow: hidden;
+          background: var(--surface);
+        }
+
+        tbody th {
+          position: sticky;
+          inset-block-start: 0;
+          z-index: 2;
+          background: var(--surface-subtle);
+        }
+
+        td:nth-child(2)::before {
+          content: var(--label-2) ": ";
+          font-weight: 600;
+        }
+
+        td:nth-child(3)::before {
+          content: var(--label-3) ": ";
+          font-weight: 600;
+        }
+
+        td:nth-child(4)::before {
+          content: var(--label-4) ": ";
+          font-weight: 600;
+        }
+
+        td:nth-child(5)::before {
+          content: var(--label-5) ": ";
+          font-weight: 600;
+          display: block;
+          margin-block-end: 0.375rem;
+        }
+      }
+
+      dialog {
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius);
+        padding: 1.5rem;
+        max-inline-size: 26rem;
+        inline-size: calc(100% - 2rem);
+        background: var(--surface);
+        color: var(--text);
+      }
+
+      dialog::backdrop {
+        background: rgb(24 32 44 / 0.55);
+      }
+
+      dialog h2 {
+        margin-block: 0 0.5rem;
+        font-size: 1.2rem;
+      }
+
+      dialog p {
+        margin-block: 0 1.25rem;
+        color: var(--text-muted);
+      }
+    }
+
+    @layer utilities {
+      .visually-hidden:where(:not(:focus-within, :active)) {
+        position: absolute !important;
+        clip-path: inset(50%) !important;
+        overflow: hidden !important;
+        width: 1px !important;
+        height: 1px !important;
+        margin: -1px !important;
+        padding: 0 !important;
+        border: 0 !important;
+        white-space: nowrap !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Student Records</h1>
+      <p>Save new students and inspect all records stored in MongoDB.</p>
+    </header>
+
+    <section class="card" aria-labelledby="form-heading">
+      <h2 id="form-heading">Add Student</h2>
+      <form id="student-form" aria-labelledby="form-heading" novalidate>
+        <input type="hidden" id="student-id" name="id">
+        <div class="form-grid">
+          <div class="field">
+            <label for="name">Name <span aria-hidden="true">*</span></label>
+            <span id="name-hint" class="hint">Student full name</span>
+            <input
+              type="text"
+              id="name"
+              name="name"
+              required
+              minlength="2"
+              autocomplete="name"
+              enterkeyhint="next"
+              aria-describedby="name-hint"
+              data-error="name-error"
+            >
+            <div id="name-error" class="error-msg">
+              <span role="img" aria-label="Error">❌</span> Enter a name with at least 2 characters.
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="age">Age <span aria-hidden="true">*</span></label>
+            <span id="age-hint" class="hint">Whole number between 1 and 120</span>
+            <input
+              type="number"
+              id="age"
+              name="age"
+              required
+              min="1"
+              max="120"
+              step="1"
+              inputmode="numeric"
+              enterkeyhint="next"
+              aria-describedby="age-hint"
+              data-error="age-error"
+            >
+            <div id="age-error" class="error-msg">
+              <span role="img" aria-label="Error">❌</span> Enter an age between 1 and 120.
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="course">Course <span aria-hidden="true">*</span></label>
+            <span id="course-hint" class="hint">e.g., B.Tech CSE, BCA</span>
+            <input
+              type="text"
+              id="course"
+              name="course"
+              required
+              minlength="2"
+              enterkeyhint="done"
+              aria-describedby="course-hint"
+              data-error="course-error"
+            >
+            <div id="course-error" class="error-msg">
+              <span role="img" aria-label="Error">❌</span> Enter a course name (at least 2 characters).
+            </div>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button type="submit" id="submit-btn" class="primary">Save Student</button>
+          <button type="button" id="cancel-edit-btn" hidden>Cancel Edit</button>
+        </div>
+
+        <div id="form-status" class="status-banner" role="status" aria-live="polite"></div>
+      </form>
+    </section>
+
+    <section class="card" aria-labelledby="records-heading">
+      <h2 id="records-heading">Saved Data</h2>
+      <div class="toolbar">
+        <search>
+          <div class="field">
+            <label for="search-input">Filter saved students</label>
+            <input
+              type="search"
+              id="search-input"
+              name="q"
+              placeholder="Search by name, course, or ID"
+              autocorrect="off"
+              autocapitalize="none"
+              spellcheck="false"
+            >
+          </div>
+        </search>
+        <button type="button" id="refresh-btn">Refresh Data</button>
+      </div>
+
+      <div tabindex="0" role="region" aria-labelledby="students-table-caption" class="table-wrapper">
+        <table>
+          <caption id="students-table-caption">Loading saved students...</caption>
+          <thead>
+            <tr>
+              <th scope="col">Name</th>
+              <th scope="col">Age</th>
+              <th scope="col">Course</th>
+              <th scope="col">ID</th>
+              <th scope="col">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="students-tbody">
+            <tr>
+              <td colspan="5" class="empty-state">Loading records...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="delete-dialog" closedby="any" aria-labelledby="delete-dialog-title">
+    <h2 id="delete-dialog-title">Delete Student?</h2>
+    <p id="delete-dialog-text">This will permanently remove the selected student record from MongoDB.</p>
+    <form method="dialog" class="actions">
+      <button value="cancel">Cancel</button>
+      <button value="confirm" class="danger-solid">Delete</button>
+    </form>
+  </dialog>
+
+  <script>
+    const API_BASE = window.location.origin === 'http://localhost:3000'
+      ? '/students'
+      : 'http://localhost:3000/students';
+
+    const form = document.getElementById('student-form');
+    const formHeading = document.getElementById('form-heading');
+    const studentIdInput = document.getElementById('student-id');
+    const nameInput = document.getElementById('name');
+    const ageInput = document.getElementById('age');
+    const courseInput = document.getElementById('course');
+    const submitBtn = document.getElementById('submit-btn');
+    const cancelEditBtn = document.getElementById('cancel-edit-btn');
+    const formStatus = document.getElementById('form-status');
+    const searchInput = document.getElementById('search-input');
+    const refreshBtn = document.getElementById('refresh-btn');
+    const tableCaption = document.getElementById('students-table-caption');
+    const tbody = document.getElementById('students-tbody');
+    const deleteDialog = document.getElementById('delete-dialog');
+    const deleteDialogText = document.getElementById('delete-dialog-text');
+
+    let allStudents = [];
+    let pendingDeleteStudent = null;
+
+    // Polite live region for accessible field-level validation announcements
+    const announcer = document.createElement('div');
+    announcer.setAttribute('aria-live', 'polite');
+    announcer.classList.add('visually-hidden');
+    document.body.append(announcer);
+    let announceTimer;
+    let announcedField;
+
+    const linkError = (el, shown) => {
+      const errorId = el.dataset.error;
+      if (!errorId) return;
+      const ids = (el.getAttribute('aria-describedby') || '')
+        .split(/\s+/)
+        .filter((id) => id && id !== errorId);
+      if (shown) ids.push(errorId);
+      if (ids.length) el.setAttribute('aria-describedby', ids.join(' '));
+      else el.removeAttribute('aria-describedby');
+    };
+
+    const spokenText = (node) => {
+      const copy = node.cloneNode(true);
+      copy.querySelectorAll('[aria-hidden="true"]').forEach((n) => n.remove());
+      copy.querySelectorAll('[role="img"][aria-label]').forEach((n) => {
+        n.replaceWith(`${n.getAttribute('aria-label')}: `);
+      });
+      return copy.textContent.replace(/\s+/g, ' ').trim();
+    };
+
+    const announceError = (el) => {
+      const error = document.getElementById(el.dataset.error);
+      if (!error) return;
+      const label = el.labels?.[0] ? `${spokenText(el.labels[0])}: ` : '';
+      clearTimeout(announceTimer);
+      announcer.textContent = '';
+      announcedField = el;
+      announceTimer = setTimeout(() => {
+        announcer.textContent = label + spokenText(error);
+      }, 500);
+    };
+
+    const supportsUserInvalid = CSS.supports('selector(:user-invalid)');
+    const dirtyState = new WeakMap();
+    const flagged = new WeakSet();
+    const announced = new WeakSet();
+
+    const isFieldUserInvalid = (el) => {
+      if (supportsUserInvalid) return el.matches(':user-invalid');
+      return el.classList.contains('user-invalid-fallback');
+    };
+
+    const syncAria = (el, announce = false) => {
+      if (!el.matches?.('input')) return;
+      const invalid = isFieldUserInvalid(el);
+      if (invalid) {
+        if (announce && !announced.has(el)) {
+          announceError(el);
+          announced.add(el);
+        }
+        el.setAttribute('aria-invalid', 'true');
+        linkError(el, true);
+        flagged.add(el);
+      } else if (flagged.has(el) || el.getAttribute('aria-invalid') !== 'true') {
+        el.setAttribute('aria-invalid', 'false');
+        linkError(el, false);
+        flagged.delete(el);
+        announced.delete(el);
+        if (announcedField === el) {
+          clearTimeout(announceTimer);
+          announcer.textContent = '';
+        }
+      }
+    };
+
+    form.querySelectorAll('input:not([type="hidden"])').forEach((el) => syncAria(el));
+
+    form.addEventListener('blur', (e) => {
+      const el = e.target;
+      if (!supportsUserInvalid && el.checkValidity) {
+        const state = dirtyState.get(el) || { hasInteracted: false, hasBlurred: false };
+        state.hasBlurred = true;
+        dirtyState.set(el, state);
+        if (state.hasInteracted) {
+          el.classList.toggle('user-invalid-fallback', !el.validity.valid);
+          el.classList.toggle('user-valid-fallback', el.validity.valid);
+        }
+      }
+      syncAria(el, true);
+    }, true);
+
+    form.addEventListener('input', (e) => {
+      const el = e.target;
+      if (!supportsUserInvalid && el.checkValidity) {
+        const state = dirtyState.get(el) || { hasInteracted: false, hasBlurred: false };
+        state.hasInteracted = true;
+        dirtyState.set(el, state);
+        if (state.hasBlurred) {
+          el.classList.toggle('user-invalid-fallback', !el.validity.valid);
+          el.classList.toggle('user-valid-fallback', el.validity.valid);
+        }
+      }
+      if (el.hasAttribute('aria-invalid')) syncAria(el);
+    });
+
+    form.addEventListener('invalid', (e) => {
+      const el = e.target;
+      if (!supportsUserInvalid && el.checkValidity) {
+        dirtyState.set(el, { hasInteracted: true, hasBlurred: true });
+        el.classList.add('user-invalid-fallback');
+        el.classList.remove('user-valid-fallback');
+      }
+      announced.add(el);
+      syncAria(el);
+    }, true);
+
+    form.addEventListener('reset', () => {
+      setTimeout(() => {
+        form.querySelectorAll('input:not([type="hidden"])').forEach((el) => {
+          dirtyState.delete(el);
+          el.classList.remove('user-invalid-fallback', 'user-valid-fallback');
+          syncAria(el);
+        });
+      });
+    });
+
+    const showStatus = (message, type = 'success') => {
+      formStatus.textContent = message;
+      formStatus.className = `status-banner visible ${type}`;
+    };
+
+    const setEditMode = (student) => {
+      if (student) {
+        studentIdInput.value = student._id;
+        nameInput.value = student.name ?? '';
+        ageInput.value = student.age ?? '';
+        courseInput.value = student.course ?? '';
+        formHeading.textContent = 'Edit Student';
+        submitBtn.textContent = 'Update Student';
+        cancelEditBtn.hidden = false;
+        nameInput.focus();
+      } else {
+        form.reset();
+        studentIdInput.value = '';
+        formHeading.textContent = 'Add Student';
+        submitBtn.textContent = 'Save Student';
+        cancelEditBtn.hidden = true;
+      }
+    };
+
+    const renderTable = () => {
+      const query = searchInput.value.trim().toLowerCase();
+      const filtered = query
+        ? allStudents.filter((s) =>
+            [s.name, s.course, s._id, String(s.age ?? '')]
+              .some((val) => String(val ?? '').toLowerCase().includes(query))
+          )
+        : allStudents;
+
+      tableCaption.textContent = query
+        ? `Showing ${filtered.length} of ${allStudents.length} saved student(s)`
+        : `Total saved students: ${allStudents.length}`;
+
+      tbody.replaceChildren();
+
+      if (filtered.length === 0) {
+        const row = document.createElement('tr');
+        const cell = document.createElement('td');
+        cell.colSpan = 5;
+        cell.className = 'empty-state';
+        cell.textContent = allStudents.length === 0
+          ? 'No students saved yet. Use the form above to add one.'
+          : 'No saved students match your filter.';
+        row.append(cell);
+        tbody.append(row);
+        return;
+      }
+
+      for (const student of filtered) {
+        const row = document.createElement('tr');
+
+        const nameCell = document.createElement('th');
+        nameCell.scope = 'row';
+        nameCell.textContent = student.name ?? '—';
+
+        const ageCell = document.createElement('td');
+        ageCell.textContent = student.age ?? '—';
+
+        const courseCell = document.createElement('td');
+        courseCell.textContent = student.course ?? '—';
+
+        const idCell = document.createElement('td');
+        idCell.className = 'id-cell';
+        idCell.textContent = student._id ?? '';
+
+        const actionsCell = document.createElement('td');
+        const actionsWrap = document.createElement('div');
+        actionsWrap.className = 'row-actions';
+
+        const editBtn = document.createElement('button');
+        editBtn.type = 'button';
+        editBtn.textContent = 'Edit';
+        editBtn.dataset.action = 'edit';
+        editBtn.dataset.id = student._id;
+        editBtn.setAttribute('aria-label', `Edit ${student.name || 'student'}`);
+
+        const deleteBtn = document.createElement('button');
+        deleteBtn.type = 'button';
+        deleteBtn.className = 'danger';
+        deleteBtn.textContent = 'Delete';
+        deleteBtn.dataset.action = 'delete';
+        deleteBtn.dataset.id = student._id;
+        deleteBtn.setAttribute('aria-label', `Delete ${student.name || 'student'}`);
+
+        actionsWrap.append(editBtn, deleteBtn);
+        actionsCell.append(actionsWrap);
+        row.append(nameCell, ageCell, courseCell, idCell, actionsCell);
+        tbody.append(row);
+      }
+    };
+
+    const loadStudents = async () => {
+      refreshBtn.disabled = true;
+      try {
+        const res = await fetch(API_BASE);
+        if (!res.ok) throw new Error(`Server returned HTTP ${res.status}`);
+        allStudents = await res.json();
+        renderTable();
+      } catch (err) {
+        tableCaption.textContent = 'Could not load saved students';
+        tbody.replaceChildren();
+        const row = document.createElement('tr');
+        const cell = document.createElement('td');
+        cell.colSpan = 5;
+        cell.className = 'empty-state';
+        cell.textContent = `Error connecting to ${API_BASE}: ${err.message}. Make sure "node studentApp.js" is running.`;
+        row.append(cell);
+        tbody.append(row);
+      } finally {
+        refreshBtn.disabled = false;
+      }
+    };
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      // Trim text inputs before validating
+      nameInput.value = nameInput.value.trim();
+      courseInput.value = courseInput.value.trim();
+
+      if (!form.checkValidity()) {
+        const firstInvalid = form.querySelector(':invalid');
+        if (firstInvalid) firstInvalid.focus();
+        return;
+      }
+
+      const id = studentIdInput.value.trim();
+      const payload = {
+        name: nameInput.value,
+        age: Number(ageInput.value),
+        course: courseInput.value,
+      };
+
+      submitBtn.disabled = true;
+      try {
+        const url = id ? `${API_BASE}/${encodeURIComponent(id)}` : API_BASE;
+        const method = id ? 'PUT' : 'POST';
+        const res = await fetch(url, {
+          method,
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.message || `HTTP ${res.status}`);
+
+        showStatus(
+          id ? `Updated student "${data.name}".` : `Saved student "${data.name}".`,
+          'success'
+        );
+        setEditMode(null);
+        await loadStudents();
+      } catch (err) {
+        showStatus(`Failed to save: ${err.message}`, 'error');
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
+
+    cancelEditBtn.addEventListener('click', () => {
+      setEditMode(null);
+      showStatus('Edit cancelled.', 'success');
+    });
+
+    searchInput.addEventListener('input', renderTable);
+    refreshBtn.addEventListener('click', loadStudents);
+
+    tbody.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-action]');
+      if (!btn) return;
+      const student = allStudents.find((s) => s._id === btn.dataset.id);
+      if (!student) return;
+
+      if (btn.dataset.action === 'edit') {
+        setEditMode(student);
+      } else if (btn.dataset.action === 'delete') {
+        pendingDeleteStudent = student;
+        deleteDialogText.textContent = `Delete "${student.name}" (${student.course})? This cannot be undone.`;
+        deleteDialog.showModal();
+      }
+    });
+
+    deleteDialog.addEventListener('close', async () => {
+      if (deleteDialog.returnValue !== 'confirm' || !pendingDeleteStudent) {
+        pendingDeleteStudent = null;
+        return;
+      }
+
+      const student = pendingDeleteStudent;
+      pendingDeleteStudent = null;
+
+      try {
+        const res = await fetch(`${API_BASE}/${encodeURIComponent(student._id)}`, {
+          method: 'DELETE',
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.message || `HTTP ${res.status}`);
+        if (studentIdInput.value === student._id) setEditMode(null);
+        showStatus(`Deleted student "${student.name}".`, 'success');
+        await loadStudents();
+      } catch (err) {
+        showStatus(`Failed to delete: ${err.message}`, 'error');
+      }
+    });
+
+    loadStudents();
+  </script>
+</body>
+</html>
