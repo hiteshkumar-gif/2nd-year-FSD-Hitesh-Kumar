@@ -456,8 +456,9 @@
         --label-1: "Name";
         --label-2: "Age";
         --label-3: "Course";
-        --label-4: "ID";
-        --label-5: "Actions";
+        --label-4: "Marks";
+        --label-5: "ID";
+        --label-6: "Actions";
       }
 
       caption {
@@ -626,6 +627,12 @@
           content: var(--label-5) ": ";
           font-weight: 600;
           color: var(--text-muted);
+        }
+
+        td:nth-child(6)::before {
+          content: var(--label-6) ": ";
+          font-weight: 600;
+          color: var(--text-muted);
           display: block;
           margin-block-end: 0.375rem;
         }
@@ -756,12 +763,32 @@
                 name="course"
                 required
                 minlength="2"
-                enterkeyhint="done"
+                enterkeyhint="next"
                 aria-describedby="course-hint"
                 data-error="course-error"
               >
               <div id="course-error" class="error-msg">
                 <span role="img" aria-label="Error">❌</span> Enter a course name (at least 2 characters).
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="marks">Marks (Optional)</label>
+              <span id="marks-hint" class="hint">Score from 0 to 100</span>
+              <input
+                type="number"
+                id="marks"
+                name="marks"
+                min="0"
+                max="100"
+                step="1"
+                inputmode="numeric"
+                enterkeyhint="done"
+                aria-describedby="marks-hint"
+                data-error="marks-error"
+              >
+              <div id="marks-error" class="error-msg">
+                <span role="img" aria-label="Error">❌</span> Enter marks between 0 and 100.
               </div>
             </div>
           </div>
@@ -806,13 +833,14 @@
                 <th scope="col">Name</th>
                 <th scope="col">Age</th>
                 <th scope="col">Course</th>
+                <th scope="col">Marks</th>
                 <th scope="col">ID</th>
                 <th scope="col">Actions</th>
               </tr>
             </thead>
             <tbody id="students-tbody">
               <tr>
-                <td colspan="5" class="empty-state">Loading records...</td>
+                <td colspan="6" class="empty-state">Loading records...</td>
               </tr>
             </tbody>
           </table>
@@ -842,6 +870,7 @@
     const nameInput = document.getElementById('name');
     const ageInput = document.getElementById('age');
     const courseInput = document.getElementById('course');
+    const marksInput = document.getElementById('marks');
     const submitBtn = document.getElementById('submit-btn');
     const cancelEditBtn = document.getElementById('cancel-edit-btn');
     const formStatus = document.getElementById('form-status');
@@ -993,6 +1022,7 @@
         nameInput.value = student.name ?? '';
         ageInput.value = student.age ?? '';
         courseInput.value = student.course ?? '';
+        marksInput.value = student.marks ?? '';
         formHeading.textContent = 'Edit Student';
         formModePill.textContent = 'Editing';
         formModePill.classList.add('editing');
@@ -1047,7 +1077,7 @@
       if (filtered.length === 0) {
         const row = document.createElement('tr');
         const cell = document.createElement('td');
-        cell.colSpan = 5;
+        cell.colSpan = 6;
         cell.className = 'empty-state';
         cell.textContent = allStudents.length === 0
           ? 'No students saved yet. Use the form on the left to add your first student.'
@@ -1083,6 +1113,10 @@
         badge.textContent = student.course ?? '—';
         courseCell.append(badge);
 
+        const marksCell = document.createElement('td');
+        marksCell.className = 'age-cell';
+        marksCell.textContent = student.marks ?? '—';
+
         const idCell = document.createElement('td');
         idCell.className = 'id-cell';
         idCell.textContent = student._id ? String(student._id).slice(-8) : '';
@@ -1108,7 +1142,7 @@
 
         actionsWrap.append(editBtn, deleteBtn);
         actionsCell.append(actionsWrap);
-        row.append(nameCell, ageCell, courseCell, idCell, actionsCell);
+        row.append(nameCell, ageCell, courseCell, marksCell, idCell, actionsCell);
         tbody.append(row);
       }
     };
@@ -1126,7 +1160,7 @@
         tbody.replaceChildren();
         const row = document.createElement('tr');
         const cell = document.createElement('td');
-        cell.colSpan = 5;
+        cell.colSpan = 6;
         cell.className = 'empty-state';
         cell.textContent = `Error connecting to ${API_BASE}: ${err.message}. Make sure "node studentApp.js" is running.`;
         row.append(cell);
@@ -1154,6 +1188,9 @@
         age: Number(ageInput.value),
         course: courseInput.value,
       };
+      if (marksInput.value.trim() !== '') {
+        payload.marks = Number(marksInput.value);
+      }
 
       submitBtn.disabled = true;
       try {
